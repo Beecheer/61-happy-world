@@ -1,0 +1,14 @@
+# Generated builds, test worlds and local dependencies
+/build/
+*.jar
+*.class
+__pycache__/
+*.py[cod]
+*.log
+*.bak
+
+# Local IDE and environment files
+/.idea/
+/.vscode/
+/.env
+/.env.*

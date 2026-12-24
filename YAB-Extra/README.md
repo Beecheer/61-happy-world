@@ -1,0 +1,60 @@
+# 棋盘奇遇 · YAB Extra
+
+适用 Minecraft Java 26.4.1、Fabric Loader 0.20.1、Fabric API 0.170.0、Yet Another Bingo 3.0.0～3.0.1、Java 25。共 45 项中文任务。用 [任务表](TASKS.md) 查条件和任务 ID。
+
+## 开一局
+
+关闭游戏或服务端后，将 `mods` 里的旧版扩展移出，再放入 `yab-extra-1.0.1+mc26.4.1.jar`。重启后，在启用 YAB 的世界生成新棋盘即可。原有的物品、进度、挑战都会保留。默认简单难度只抽 C 和 D，三效合一和三样入肥在 C，熔岩在 D，苦力怕摔落在 A。想直接玩 A 档任务，可以手动指定格子或选有 A 档的难度。
+
+多人游戏以房主或服务器为准。局域网由开世界的房主安装。独立服务器需把同一份 JAR 放入匹配版本的服务端 `mods` 并重启。只在自己的客户端安装无法给远程服务器添加任务。扩展不需要额外资源包，也不会修改原 YAB JAR。
+
+### 只玩新任务
+
+在开局前用有管理权限的账号依次执行。第二条会重新随机生成棋盘，清掉此前手动指定的格子。
+
+```mcfunction
+/bingo options filter +yab_extra -unobtainable
+/bingo card reroll
+```
+
+### 直接体验四项示例
+
+下面四条会替换第一行的前四格。建议先用混合棋盘，若目标已经出现在别的格子，直接保留已有格子即可。列名是 b、i、n、g、o，行号从 1 到 5。确认棋盘后使用 `/bingo start`。
+
+```mcfunction
+/bingo card set b1 yab_extra:effects_three
+/bingo card set i1 yab_extra:compost
+/bingo card set n1 yab_extra:creeper_fall
+/bingo card set g1 yab_extra:lava
+```
+
+### 恢复本实例的默认混合池
+
+```mcfunction
+/bingo options filter -tedious -unobtainable
+/bingo card reroll
+```
+
+要暂时排除新任务，在第一行末尾加上 ` -yab_extra`。筛选器可能会跨局保留。
+
+## 判定细节
+
+- 每格都要求同一个人满足条件。任意队员完成后，按 YAB 当前模式为该队计分。状态、连续动作、堆肥与死亡检测在 PLAYING 阶段为非创造、非旁观的玩家运行。食物、击杀、繁殖沿用原版进度触发器和 YAB 的进度重置机制。
+- **三效合一** 按每游戏刻末仍生效的不同效果种类计算。等级和重复刷新不叠加，夜视等规则赋予的效果也算。可以先吃腐肉触发饥饿，再吃金苹果得到生命恢复和伤害吸收。
+- **三样入肥** 在本局亲手把小麦、胡萝卜、马铃薯、甜菜根、南瓜、西瓜片、甜浆果、发光浆果中的任意三种投进堆肥桶。允许换桶，随机未涨层也算。重复材料、满桶、漏斗、村民和队友的投入不计入本人的种数。
+- **逃离苦力怕时摔死** 认原版的短摔归因和高坠助攻。短摔要求 `death.attack.fall.player` 的归因对象为苦力怕。高坠要求 `death.fell.assist` 或其物品变体，且引发坠落的战斗记录来自苦力怕。可以尝试在高处边缘用护甲扛过爆炸，被击落后摔死。只在附近有苦力怕、被直接炸死、被别的生物击落均不算。
+- **试图在熔岩里游泳** 只认 `death.attack.lava`。有追击者、离开熔岩后着火烧死均不算。死亡任务不会改变死亡掉落规则，本实例默认不保留物品。
+- 连续动作按 20 游戏刻折算 1 秒，动作中断、重生、重新登录后重新计时。若服务器卡顿，实际耗时会相应变长。
+
+## 修改、验证与卸载
+
+- [tasks.tsv](tasks.tsv) 每列依次为难度、短 ID、图标、中文标题、说明、规则。以制表符分隔。新增食物组合可用 `eat apple bread`，击杀组合可用 `kill skeleton spider`，繁殖组合可用 `breed cow pig`。每项都要求完成所列全部条件。自定义事件逻辑在 [Tasks.java](src/Tasks.java) 和 [注入点](src) 中。添加或删除任务后同步更新测试中的任务数和所需难度数量。
+- 在版本目录用 Python 3.10+ 运行 `python yab-extra/build.py`，输出在 `yab-extra/build`。默认使用官方启动器的 java-runtime-epsilon，可通过环境变量 `YAB_JDK` 指定 JDK 25 根目录。游戏关闭后用新构建的 JAR 替换 mods 下同名文件。请勿把 build 内的测试文件和依赖复制到 mods。
+- `python yab-extra/test.py` 在临时目录启动本地 GameTest，加载 Fabric API、YAB 和扩展，验证五档抽卡、效果、堆肥、死亡及红队计分，日志写入 `build/test-<YAB版本>.log`。不使用现有世界。测试采用模拟玩家和构造的伤害记录，未覆盖全部任务的人工游玩或完整客户端界面。
+- 卸载前恢复默认混合池并结束本局。关服或关闭游戏后移走扩展 JAR。若 YAB 已生成 `config/yet-another-minecraft-bingo/tierlists/yab_extra.tierlist.json`，也将它移出 tierlists 目录。下次开局重新抽卡即可。模组仅针对以上版本构建，升级前需要核对注入点。
+
+## 扩展依据
+
+[YAB 自定义任务](https://horrific.dev/bingo/custom-objectives/) · [难度表](https://horrific.dev/bingo/custom-tier-lists/) · [API](https://horrific.dev/bingo/api/overview/) · [Minecraft 进度定义](https://minecraft.wiki/w/Advancement_definition) · [死亡消息](https://minecraft.wiki/w/Death_messages)
+
+JAR 内的 `data/yab_extra/advancement` 提供进度，`data/yab_extra/yet-another-minecraft-bingo/tierlists/yab_extra.tierlist.json` 把 45 项进度放入 YAB 抽取池。另有一个无展示的内部进度仅负责记录堆肥材料。使用本地 3.0.0 实测命令，官网速查表的旧版参数顺序可能不同。

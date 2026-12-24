@@ -1,0 +1,46 @@
+# tier	id	icon	title	description	trigger
+D	lava	lava_bucket	试图在熔岩里游泳	死于熔岩，且死亡消息没有追击者。	manual
+D	sand	sand	埋得严严实实	被方块挤住并窒息而死，例如站在落沙下面。	manual
+D	last_breath	water_bucket	最后一口气	在水下把空气值耗到 0 或更低，且仍活着。	manual
+D	sprinter	leather_boots	短跑健将	连续保持疾跑状态 10 秒，游泳不计。	manual
+D	swimmer	kelp	自由泳	连续保持冲刺游泳姿态 5 秒。	manual
+D	crawl	oak_trapdoor	匍匐前进	在干燥的矮洞里保持爬行姿态 3 秒。	manual
+D	boat	oak_boat	船上点灯	坐在船里手持火把，任意一只手均可。	manual
+D	ladder	ladder	梯子上的矿工	在梯子或藤蔓等可攀爬方块上潜行并手持圆石。	manual
+D	lookout	spyglass	登高望远	在主世界 Y≥120 的地面上潜行。	manual
+D	deep	deepslate	地下照明	在主世界 Y＜0 处手持火把。	manual
+D	critical	red_dye	命悬一线	活着且生命值不超过 1 颗心，不能有伤害吸收血量。	manual
+D	hungry	rotten_flesh	饿着肚子干活	同时拥有饥饿效果并处于疾跑状态。	manual
+D	shield	shield	举盾戒备	用盾牌连续格挡 5 秒。	manual
+D	breakfast	cooked_porkchop	烧烤拼盘	吃过烤猪排和牛排。	eat cooked_porkchop cooked_beef
+D	raw_cooked	chicken	一鸡两吃	吃过生鸡肉和熟鸡肉。	eat chicken cooked_chicken
+D	night_watch	bone	夜班巡逻	分别击杀普通僵尸和普通骷髅。	kill zombie skeleton
+C	effects_three	potion	三效合一	同一时刻拥有至少 3 种不同状态效果，正负效果均可。	manual
+C	compost	composter	三样入肥	亲手投入 3 种作物。小麦、胡萝卜、马铃薯、甜菜根、南瓜、西瓜片、甜浆果、发光浆果任选。	compost
+C	gold	golden_apple	金色时刻	同时拥有生命恢复和伤害吸收效果。	manual
+C	cactus	cactus	别抱仙人掌	最后一击来自仙人掌。	manual
+C	campfire	campfire	烤得太久	死于营火的直接伤害，离开后烧死不算。	manual
+C	minecart	minecart	矿车乘客	连续乘坐矿车 10 秒。	manual
+C	level_ten	experience_bottle	十级学徒	经验等级达到 10 级。	manual
+C	fish	cooked_salmon	双鱼宴	吃过熟鳕鱼和熟鲑鱼。	eat cooked_cod cooked_salmon
+C	ranch	wheat	小牧场	分别繁殖出小牛和小绵羊。	breed cow sheep
+C	pest_control	spider_eye	除虫专家	分别击杀普通蜘蛛和苦力怕。	kill spider creeper
+B	sick	poisonous_potato	病上加病	同时拥有饥饿和中毒效果。	manual
+B	frozen	powder_snow_bucket	冻到发抖	让自己达到完全冰冻状态且仍活着。	manual
+B	fruit	apple	水果沙拉	吃过苹果、西瓜片和甜浆果。	eat apple melon_slice sweet_berries
+B	horse	saddle	骑手	连续骑乘马、驴或骡等马科坐骑 20 秒。	manual
+B	anvil	anvil	从天而降	被下落的铁砧砸死。	manual
+B	bottom	bedrock	深井勘探	在主世界 Y≤−55 处着地并举盾格挡。	manual
+B	soup	mushroom_stew	汤品鉴赏家	喝过蘑菇煲和谜之炖菜。	eat mushroom_stew suspicious_stew
+A	creeper_fall	creeper_head	逃离苦力怕时摔死	死于摔落，原版短摔或高坠死亡消息须归因于苦力怕。直接炸死不算。	manual
+A	fireproof	magma_cream	熔岩浴	有抗火效果时连续浸在熔岩中 5 秒。	manual
+A	effects_five	brewing_stand	五味杂陈	同时拥有至少 5 种不同状态效果。	manual
+A	sky	feather	云端立足	在主世界 Y≥250 处着地且生命值全满。	manual
+A	undead	zombie_head	亡灵猎人	分别击杀僵尸、骷髅、溺尸和尸壳。	kill zombie skeleton drowned husk
+A	spike	pointed_dripstone	落在石笋上	摔在石笋尖端并死于石笋伤害。	manual
+A	four_farms	hay_block	农场主	分别繁殖出小牛、小绵羊、小猪和小鸡。	breed cow sheep pig chicken
+S	nether_hunt	blaze_rod	下界巡猎	分别击杀烈焰人、恶魂和凋灵骷髅。	kill blaze ghast wither_skeleton
+S	effects_seven	dragon_breath	七效齐聚	同时拥有至少 7 种不同状态效果。	manual
+S	banquet	rabbit_stew	四碗热汤	喝过蘑菇煲、谜之炖菜、兔肉煲和甜菜汤。	eat mushroom_stew suspicious_stew rabbit_stew beetroot_soup
+S	level_thirty	enchanting_table	附魔大师	经验等级达到 30 级。	manual
+S	nether_lava	obsidian	下界潜泳	在下界有抗火效果时，头部连续浸入熔岩 15 秒。	manual
