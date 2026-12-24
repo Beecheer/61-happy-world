@@ -7,7 +7,7 @@ ROOT = BASE.parent
 BUILD = BASE / 'build'
 JAVA = Path(os.environ.get('YAB_JDK', Path(os.environ['APPDATA'])/'.minecraft/runtime/java-runtime-epsilon'))/'bin'
 MOD = 'yab_extra'
-VERSION = '1.0.1'
+VERSION = '1.1.0'
 NAME = f'yab-extra-{VERSION}+mc26.4.1.jar'
 YAB_ID = 'yet-another-minecraft-bingo'
 SUPPORTED_YAB = ('3.0.0', '3.0.1')
@@ -60,6 +60,21 @@ def compile_java(src, out, cp):
 
 def dumps(obj):
     return json.dumps(obj,ensure_ascii=False,indent=2)+'\n'
+
+def mixed_groups(pool):
+    families = json.loads((BASE/'groups.json').read_text(encoding='utf8'))
+    ids = {task for tier in pool.values() for task in tier}
+    groups, seen = [], set()
+    for family, keys in families.items():
+        if not isinstance(keys, list) or len(keys) < 2:
+            raise ValueError(f'{family}: a group must have at least two tasks')
+        group = [f'{MOD}:{key}' for key in keys]
+        for task in group:
+            if task not in ids or task in seen:
+                raise ValueError(f'{family}: unknown or repeated task {task}')
+            seen.add(task)
+        groups.append(group)
+    return groups
 
 def build():
     BUILD.mkdir(exist_ok=True)
@@ -117,7 +132,13 @@ def build():
         entries[prefix+'advancement/'+key+'.json']=dumps(adv)
         listing.append(f'| {tier} | {title} | {desc} | `yab_extra:{key}` |')
     assert all(len(pool[t])>=n for t,n in zip('SABCD',[5,7,7,10,16]))
-    entries[prefix+'yet-another-minecraft-bingo/tierlists/yab_extra.tierlist.json']=dumps(pool)
+    tiers = prefix+'yet-another-minecraft-bingo/tierlists/'
+    entries[tiers+'yab_extra.tierlist.json']=dumps(pool)
+    # A separate groups-only list joins the default pool. +yab_extra selects
+    # the standalone list above, so all 45 tasks remain available on pure cards.
+    balance = {t:[] for t in pool}
+    balance['groups'] = mixed_groups(pool)
+    entries[tiers+'yab_extra_groups.tierlist.json']=dumps(balance)
     (BASE/'TASKS.md').write_text('# 棋盘奇遇任务表\n\n'+'\n'.join(listing)+'\n',encoding='utf8')
     with zipfile.ZipFile(BUILD/NAME,'w',compression=zipfile.ZIP_DEFLATED) as jar:
         for key,value in entries.items(): jar.writestr(key,value)

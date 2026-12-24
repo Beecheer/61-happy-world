@@ -4,9 +4,24 @@
 
 ## 开一局
 
-关闭游戏或服务端后，将 `mods` 里的旧版扩展移出，再放入 `yab-extra-1.0.1+mc26.4.1.jar`。重启后，在启用 YAB 的世界生成新棋盘即可。原有的物品、进度、挑战都会保留。默认简单难度只抽 C 和 D，三效合一和三样入肥在 C，熔岩在 D，苦力怕摔落在 A。想直接玩 A 档任务，可以手动指定格子或选有 A 档的难度。
+关闭游戏或服务端后，将 `mods` 里的旧版扩展移出，再放入 `yab-extra-1.1.0+mc26.4.1.jar`。重启后，在启用 YAB 的世界生成新棋盘即可。原有的物品、进度、挑战都会保留。默认简单难度只抽 C 和 D，三效合一和三样入肥在 C，熔岩在 D，苦力怕摔落在 A。想直接玩 A 档任务，可以手动指定格子或选有 A 档的难度。
 
 多人游戏以房主或服务器为准。局域网由开世界的房主安装。独立服务器需把同一份 JAR 放入匹配版本的服务端 `mods` 并重启。只在自己的客户端安装无法给远程服务器添加任务。扩展不需要额外资源包，也不会修改原 YAB JAR。
+
+### 默认混合池与分组
+
+1.1.0 沿用 YAB 的原生分组算法。41 项任务按玩法分成 [13 组](groups.json)，每组在同一张随机棋盘上最多出现一项。例如 7 种死亡方式共享一份基础权重，各为 1/7。“病上加病”“冻到发抖”“水果沙拉”和“下界巡猎”各自独立。组内可以跨难度，任务原有的难度和达成条件保持不变。手动指定格子不受随机抽取规则约束。
+
+分组只影响新生成的棋盘。默认混合池会同时加载任务表 `yab_extra` 和只定义分组的 `yab_extra_groups`。若用加号自行指定多个任务池，需同时包含这两张表，例如 `+items +yab_extra +yab_extra_groups -tedious -unobtainable`。仅指定 `+yab_extra` 时可在同一张棋盘放入多项相似任务，保证纯扩展玩法有足够的候选格。
+
+要恢复混合抽取，在开局前用管理权限执行以下命令。重新抽卡会清掉手动指定的格子。
+
+```mcfunction
+/bingo options filter -tedious -unobtainable
+/bingo card reroll
+```
+
+要排除新任务，在第一行末尾加上 ` -yab_extra`。要保留新任务但恢复 1.0.1 的独立抽取方式，加上 ` -yab_extra_groups`。筛选器可能会跨局保留。
 
 ### 只玩新任务
 
@@ -28,14 +43,16 @@
 /bingo card set g1 yab_extra:lava
 ```
 
-### 恢复本实例的默认混合池
+### 抽取频率对照
 
-```mcfunction
-/bingo options filter -tedious -unobtainable
-/bingo card reroll
-```
+使用 Minecraft 26.4.1 和 YAB 3.0.0，在默认混合筛选下，每种难度取 2,000 个种子，各生成一张启用分组和一张关闭分组的棋盘。下表显示每张棋盘平均包含的新任务数。等概率参考值按各难度的格数乘以新任务在该档过滤后候选项中的占比，再把五档相加。实际抽取还会受到同组互斥和任务冲突的影响。
 
-要暂时排除新任务，在第一行末尾加上 ` -yab_extra`。筛选器可能会跨局保留。
+| 难度分布（S、A、B、C、D） | 关闭分组 | 启用分组 | 同档等概率参考 |
+|---|---:|---:|---:|
+| 0、0、0、9、16 | 2.58 | 0.87 | 0.92 |
+| 7、8、6、4、0 | 1.63 | 0.75 | 0.74 |
+
+调平的目标是让同档新增任务的**平均**抽中率接近原有任务。每局不设保底或固定名额。候选表、筛选条件和版本变化都会影响结果。
 
 ## 判定细节
 
@@ -49,9 +66,10 @@
 ## 修改、验证与卸载
 
 - [tasks.tsv](tasks.tsv) 每列依次为难度、短 ID、图标、中文标题、说明、规则。以制表符分隔。新增食物组合可用 `eat apple bread`，击杀组合可用 `kill skeleton spider`，繁殖组合可用 `breed cow pig`。每项都要求完成所列全部条件。自定义事件逻辑在 [Tasks.java](src/Tasks.java) 和 [注入点](src) 中。添加或删除任务后同步更新测试中的任务数和所需难度数量。
-- 在版本目录用 Python 3.10+ 运行 `python yab-extra/build.py`，输出在 `yab-extra/build`。默认使用官方启动器的 java-runtime-epsilon，可通过环境变量 `YAB_JDK` 指定 JDK 25 根目录。游戏关闭后用新构建的 JAR 替换 mods 下同名文件。请勿把 build 内的测试文件和依赖复制到 mods。
-- `python yab-extra/test.py` 在临时目录启动本地 GameTest，加载 Fabric API、YAB 和扩展，验证五档抽卡、效果、堆肥、死亡及红队计分，日志写入 `build/test-<YAB版本>.log`。不使用现有世界。测试采用模拟玩家和构造的伤害记录，未覆盖全部任务的人工游玩或完整客户端界面。
-- 卸载前恢复默认混合池并结束本局。关服或关闭游戏后移走扩展 JAR。若 YAB 已生成 `config/yet-another-minecraft-bingo/tierlists/yab_extra.tierlist.json`，也将它移出 tierlists 目录。下次开局重新抽卡即可。模组仅针对以上版本构建，升级前需要核对注入点。
+- [groups.json](groups.json) 的每个数组填写同一组的任务短 ID。同一个 ID 只能出现一次。未列入任何组的任务保留独立权重。
+- 从 GitHub 取源码时，将仓库里的 `YAB-Extra` 目录复制到本地游戏版本目录下，命名为 `yab-extra`。在版本目录用 Python 3.10+ 运行 `python yab-extra/build.py`，输出在 `yab-extra/build`。默认使用官方启动器的 java-runtime-epsilon，可通过环境变量 `YAB_JDK` 指定 JDK 25 根目录。游戏关闭后用新构建的 JAR 替换 mods 下旧版扩展。请勿把 build 内的测试文件和依赖复制到 mods。
+- `python yab-extra/test.py` 在临时目录启动本地 GameTest，加载 Fabric API、YAB 和扩展，验证抽卡、效果、堆肥、死亡及红队计分。加上 `--sample` 可复现 8,000 张混合棋盘的对照测试。日志写入 `build/test-<YAB版本>.log`。不使用现有世界。测试采用模拟玩家和构造的伤害记录，未覆盖全部任务的人工游玩或完整客户端界面。
+- 卸载前恢复默认混合池并结束本局。关服或关闭游戏后移走扩展 JAR。若 YAB 已在 `config/yet-another-minecraft-bingo/tierlists/` 生成 `yab_extra.tierlist.json` 和 `yab_extra_groups.tierlist.json`，也将它们移出 tierlists 目录。下次开局重新抽卡即可。模组仅针对以上版本构建，升级前需要核对注入点。
 
 ## 扩展依据
 

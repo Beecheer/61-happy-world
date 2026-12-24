@@ -11,7 +11,7 @@ public class Start implements PreLaunchEntrypoint {
             SharedConstants.tryDetectVersion();
             GameTestMainUtil.runGameTestServer(new String[]{"--tests","minecraft:always_pass"},
                 dir -> Hooks.startServer(new java.io.File("."),null));
-            Thread.sleep(65000);
+            Thread.sleep(130000);
         } catch(Throwable t) { t.printStackTrace(); }
         System.exit(2);
     }

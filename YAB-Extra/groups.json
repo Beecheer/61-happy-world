@@ -1,0 +1,15 @@
+{
+  "死亡方式": ["lava", "sand", "cactus", "campfire", "anvil", "creeper_fall", "spike"],
+  "效果叠加": ["effects_three", "effects_five", "effects_seven", "gold"],
+  "经验等级": ["level_ten", "level_thirty"],
+  "主世界高度": ["lookout", "deep", "bottom", "sky"],
+  "抗火潜泳": ["fireproof", "nether_lava"],
+  "乘坐载具或坐骑": ["boat", "minecart", "horse"],
+  "冲刺运动": ["sprinter", "swimmer", "hungry"],
+  "特殊姿态": ["crawl", "ladder", "shield"],
+  "生存极限": ["critical", "last_breath"],
+  "农牧活动": ["compost", "ranch", "four_farms"],
+  "主世界狩猎": ["night_watch", "pest_control", "undead"],
+  "肉类与鱼类": ["breakfast", "raw_cooked", "fish"],
+  "汤品": ["soup", "banquet"]
+}

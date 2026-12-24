@@ -1,18 +1,27 @@
 """Run the bundled GameTest server in an empty temporary instance, without opening a game port."""
 from build import *
-import tempfile,shutil,sys
-if '--no-build' not in sys.argv:
+import argparse,tempfile,shutil
+parser = argparse.ArgumentParser()
+parser.add_argument('--no-build',action='store_true')
+parser.add_argument('--sample',action='store_true',help='Compare 2,000 matching seeds per mixed preset')
+args = parser.parse_args()
+if not args.no_build:
     build()
 with zipfile.ZipFile(BUILD/NAME) as addon:
     meta = json.loads(addon.read('fabric.mod.json'))
     assert meta['depends'][YAB_ID] == YAB_RANGE
     assert meta['version'] == VERSION
+    prefix='data/yab_extra/yet-another-minecraft-bingo/tierlists/'
+    pool=json.loads(addon.read(prefix+'yab_extra.tierlist.json'))
+    groups=json.loads(addon.read(prefix+'yab_extra_groups.tierlist.json'))['groups']
+    assert not pool.get('groups') and groups==mixed_groups(pool)
 print(f'Testing {NAME} with {YAB.name}')
 out = BUILD/'tests'
 cp = classpath()
 compile_java(BASE/'test',out,cp+[BUILD/'api.jar',BUILD/'classes',YAB])
 with tempfile.TemporaryDirectory(prefix='yabcheck-',dir=BUILD,ignore_cleanup_errors=True) as tmp:
     run = Path(tmp)
+    (run/'groups.json').write_text(dumps(groups),encoding='utf8')
     mods = run/'mods'
     mods.mkdir()
     for mod in (YAB, next((ROOT/'mods').glob('fabric-api-*.jar')), BUILD/NAME):
@@ -25,12 +34,20 @@ with tempfile.TemporaryDirectory(prefix='yabcheck-',dir=BUILD,ignore_cleanup_err
     log=BUILD/f'test-{YAB_VERSION}.log'
     with log.open('wb') as f:
         r=subprocess.run([JAVA/'java.exe','-Xmx1400m','-XX:ActiveProcessorCount=4','--enable-native-access=ALL-UNNAMED',
-            '@launch.args','net.fabricmc.loader.impl.launch.knot.KnotServer'],stdout=f,stderr=f,cwd=run,timeout=90)
+            '-Dyabextra.samples='+('2000' if args.sample else '64'),
+            '@launch.args','net.fabricmc.loader.impl.launch.knot.KnotServer'],stdout=f,stderr=f,cwd=run,timeout=150)
     lines=log.read_text(encoding='utf8',errors='replace').splitlines()
+    print(f'Log: {log}')
+    errors=0
     for line in lines:
-        if any(x in line for x in ('CHECK:', 'ERROR', 'Exception', 'Caused by', 'AssertionError','at knot//checks.')):
+        if '/ERROR]' in line:
+            errors+=1
+        if 'CHECK:' in line or 'AssertionError' in line or ('/ERROR]' in line and errors<=3):
             print(line[:350].encode('ascii','replace').decode())
+    if errors:
+        print(f'{errors} server error messages in log (showing up to three above).')
     assert any('CHECK: rules passed' in l for l in lines)
+    assert any('CHECK: mixed groups passed' in l for l in lines)
     for key in ('compost','effects_three','creeper_fall'):
         assert any('First got yab_extra:'+key in l for l in lines),key
     assert any('Updated score for team bingo_red: TeamScore(items=3,' in l for l in lines)

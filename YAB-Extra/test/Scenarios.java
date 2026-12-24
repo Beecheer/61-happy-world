@@ -49,13 +49,13 @@ public class Scenarios {
             .filter(a->a.id().getNamespace().equals("yab_extra")).count()==46,"45 tasks plus private tracker");
         var api=BingoApi.getINSTANCE();
         var cards=api.getCards();
-        var card=cards.getActiveCard();
-        System.out.println("CHECK: mixed "+card.entries().stream().filter(e->e.getObjectiveId().startsWith("yab_extra:")).count());
+        DrawChecks.run(s);
         s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),"bingo options filter +yab_extra -unobtainable");
         s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),"bingo card reroll");
         check(cards.getActiveCard().entries().stream().filter(e->e.getObjectiveId().startsWith("yab_extra:")).count()==25,"filtered board");
         for (var dist : java.util.List.of(java.util.List.of(0,0,0,9,16),java.util.List.of(0,0,3,10,12),
-                java.util.List.of(0,1,5,10,9),java.util.List.of(0,5,7,7,6),java.util.List.of(5,7,6,5,2))) {
+                java.util.List.of(0,1,5,10,9),java.util.List.of(0,5,7,7,6),java.util.List.of(5,7,6,5,2),
+                java.util.List.of(7,8,6,4,0))) {
             var generated=cards.generateEntries(12L,cards.getActiveCard().getOptions().withItemDistribution(dist),java.util.Set.of());
             check(generated.stream().map(e->e.getObjectiveId()).filter(id->id.startsWith("yab_extra:")).distinct().count()==25,"25 distinct "+dist);
         }
