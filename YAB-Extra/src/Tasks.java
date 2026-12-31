@@ -1,26 +1,38 @@
 package local.yabextra;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import local.yabextra.mixin.CombatAccess;
 import me.jfenn.bingo.api.BingoApi;
 import me.jfenn.bingo.api.state.GameState;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Leashable;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 
 public final class Tasks {
     private static final Map<Item,String> CROPS = Map.of(
@@ -29,6 +41,9 @@ public final class Tasks {
         Items.SWEET_BERRIES,"sweet_berries", Items.GLOW_BERRIES,"glow_berries");
     private static final String[] STAGES = {"first","second","third"};
     private final int[] streak = new int[8];
+    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+        EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private int inventoryDelay;
     private UUID round;
 
     private static UUID playing(ServerPlayer p) {
@@ -47,6 +62,67 @@ public final class Tasks {
         var adv = lookup(p,name);
         var log = p.getAdvancements();
         if (adv!=null && !log.getOrStartProgress(adv).isDone()) log.award(adv,"done");
+    }
+
+    public static void milk(ServerPlayer p) {
+        if (playing(p)!=null) win(p,"milk");
+    }
+
+    public static void frame(ServerPlayer p) {
+        if (playing(p)!=null) win(p,"frame");
+    }
+
+    public static void snowball(ServerPlayer p) {
+        if (playing(p)!=null) win(p,"snowball");
+    }
+
+    public static void grill(ServerPlayer p, List<ItemStack> food) {
+        if (food.size()!=4 || food.stream().anyMatch(ItemStack::isEmpty) || playing(p)==null) return;
+        win(p,"full_grill");
+        if (food.stream().map(ItemStack::getItem).distinct().count()==4) win(p,"grill_variety");
+    }
+
+    public static void leash(ServerPlayer p) {
+        if (playing(p)==null) return;
+        // Query only when a leash is attached, never scan nearby entities on each tick.
+        long types = Leashable.leashableLeashedTo(p).stream()
+            .filter(l -> l instanceof Mob mob && mob.isAlive() && mob.getLeashHolder()==p)
+            .map(l -> ((Mob)l).getType()).distinct().limit(3).count();
+        if (types==3) win(p,"caravan");
+    }
+
+    private static void inventory(ServerPlayer p) {
+        var items = p.getInventory().getNonEquipmentItems();
+        boolean full = items.size()==36;
+        boolean nested = false;
+        for (var stack : items) {
+            if (stack.isEmpty()) { full=false; continue; }
+            var contents = stack.get(DataComponents.BUNDLE_CONTENTS);
+            if (!nested && contents!=null && stack.typeHolder().is(ItemTags.BUNDLES)) {
+                for (var inner : contents.items()) {
+                    if (inner.item().is(ItemTags.BUNDLES)) { nested=true; break; }
+                }
+            }
+        }
+        if (nested) win(p,"bundle");
+        if (full && items.stream().map(ItemStack::getItem).distinct().count()==36) win(p,"inventory");
+
+        if (p.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
+        var materials = new HashSet<>();
+        var colors = new HashSet<Integer>();
+        for (var slot : ARMOR) {
+            var stack = p.getItemBySlot(slot);
+            var gear = stack.get(DataComponents.EQUIPPABLE);
+            if (gear==null || gear.slot()!=slot || gear.assetId().isEmpty()
+                    || !stack.typeHolder().is(ItemTags.TRIMMABLE_ARMOR)) return;
+            var material = gear.assetId().get();
+            materials.add(material);
+            var dye = stack.get(DataComponents.DYED_COLOR);
+            if (material.equals(EquipmentAssets.LEATHER) && dye!=null && dye.rgb()!=DyedItemColor.LEATHER_COLOR)
+                colors.add(dye.rgb());
+        }
+        if (materials.size()==4) win(p,"mixed_armor");
+        if (colors.size()==4) win(p,"dyed_armor");
     }
 
     public static void compost(ServerPlayer p, Item item) {
@@ -81,6 +157,10 @@ public final class Tasks {
         else if (source.is(DamageTypes.CAMPFIRE)) win(p,"campfire");
         else if (source.is(DamageTypes.FALLING_ANVIL)) win(p,"anvil");
         else if (source.is(DamageTypes.STALAGMITE)) win(p,"spike");
+        else if (source.is(DamageTypes.SWEET_BERRY_BUSH)) win(p,"berries");
+        else if (source.is(DamageTypes.FALLING_STALACTITE)
+                && source.getDirectEntity() instanceof FallingBlockEntity block
+                && block.getBlockState().getBlock()==Blocks.POINTED_DRIPSTONE) win(p,"stalactite");
     }
 
     private void hold(ServerPlayer p, int index, boolean active, int seconds, String key) {
@@ -93,7 +173,12 @@ public final class Tasks {
         if (id==null || !id.equals(round)) {
             if (round!=null) Arrays.fill(streak,0);
             round = id;
+            inventoryDelay = 0;
             if (id==null) return;
+        }
+        if (inventoryDelay--==0) {
+            inventory(p);
+            inventoryDelay=4;
         }
         int n = p.getActiveEffectsMap().size();
         if (n>=3) win(p,"effects_three");

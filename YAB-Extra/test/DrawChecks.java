@@ -51,8 +51,8 @@ final class DrawChecks {
                 System.out.println("CHECK: grouped="+grouped+" dist="+dist+" n="+n+
                     " total="+total+" histogram="+Arrays.toString(histogram));
                 // Per-tier candidate shares after applying YAB 3.0.0's default filters.
-                double reference = dist.get(0)*5.0/101 + dist.get(1)*7.0/428 + dist.get(2)*7.0/252
-                        + dist.get(3)*10.0/422 + dist.get(4)*16.0/361;
+                double reference = dist.get(0)*5.0/101 + dist.get(1)*8.0/429 + dist.get(2)*11.0/256
+                        + dist.get(3)*15.0/427 + dist.get(4)*18.0/363;
                 if (n>=1000 && grouped && Math.abs(total/(n*reference)-1)>0.15)
                     throw new AssertionError("Mixed draw rate deviates from the per-tier reference");
             }

@@ -7,7 +7,7 @@ ROOT = BASE.parent
 BUILD = BASE / 'build'
 JAVA = Path(os.environ.get('YAB_JDK', Path(os.environ['APPDATA'])/'.minecraft/runtime/java-runtime-epsilon'))/'bin'
 MOD = 'yab_extra'
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 NAME = f'yab-extra-{VERSION}+mc26.4.1.jar'
 YAB_ID = 'yet-another-minecraft-bingo'
 SUPPORTED_YAB = ('3.0.0', '3.0.1')
@@ -90,7 +90,8 @@ def build():
         depends={'minecraft':'26.4.1','java':'>=25','fabricloader':'>=0.20.1',
                  YAB_ID:YAB_RANGE}))
     entries['yab_extra.mixins.json'] = dumps(dict(required=True,package='local.yabextra.mixin',
-        compatibilityLevel='JAVA_25',mixins=['PlayerMixin','ComposterMixin','CombatAccess'],
+        compatibilityLevel='JAVA_25',mixins=['PlayerMixin','ComposterMixin','CombatAccess',
+            'CampfireMixin','MilkMixin','FrameMixin','SnowballMixin','LeashMixin'],
         injectors={'defaultRequire':1}))
     pool = {t:[] for t in 'SABCD'}
     prefix = 'data/yab_extra/'
@@ -131,11 +132,11 @@ def build():
                    requirements=[[k] for k in criteria])
         entries[prefix+'advancement/'+key+'.json']=dumps(adv)
         listing.append(f'| {tier} | {title} | {desc} | `yab_extra:{key}` |')
-    assert all(len(pool[t])>=n for t,n in zip('SABCD',[5,7,7,10,16]))
+    assert [len(pool[t]) for t in 'SABCD']==[5,8,11,15,18]
     tiers = prefix+'yet-another-minecraft-bingo/tierlists/'
     entries[tiers+'yab_extra.tierlist.json']=dumps(pool)
     # A separate groups-only list joins the default pool. +yab_extra selects
-    # the standalone list above, so all 45 tasks remain available on pure cards.
+    # the standalone list above, so all tasks remain available on pure cards.
     balance = {t:[] for t in pool}
     balance['groups'] = mixed_groups(pool)
     entries[tiers+'yab_extra_groups.tierlist.json']=dumps(balance)

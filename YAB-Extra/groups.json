@@ -1,6 +1,10 @@
 {
-  "死亡方式": ["lava", "sand", "cactus", "campfire", "anvil", "creeper_fall", "spike"],
-  "效果叠加": ["effects_three", "effects_five", "effects_seven", "gold"],
+  "死亡方式": ["lava", "sand", "cactus", "campfire", "anvil", "creeper_fall", "spike", "berries", "stalactite"],
+  "营火烹饪": ["full_grill", "grill_variety"],
+  "嵌套物品": ["frame", "bundle"],
+  "背包与穿戴": ["inventory", "mixed_armor", "dyed_armor"],
+  "生物互动": ["snowball", "caravan"],
+  "状态效果": ["effects_three", "effects_five", "effects_seven", "gold", "milk"],
   "经验等级": ["level_ten", "level_thirty"],
   "主世界高度": ["lookout", "deep", "bottom", "sky"],
   "抗火潜泳": ["fireproof", "nether_lava"],

@@ -18,6 +18,8 @@
 | D | 烧烤拼盘 | 吃过烤猪排和牛排。 | `yab_extra:breakfast` |
 | D | 一鸡两吃 | 吃过生鸡肉和熟鸡肉。 | `yab_extra:raw_cooked` |
 | D | 夜班巡逻 | 分别击杀普通僵尸和普通骷髅。 | `yab_extra:night_watch` |
+| D | 营火满座 | 亲手放入最后一份食物，填满同一座营火的 4 个烹饪位。允许重复。 | `yab_extra:full_grill` |
+| D | 一饮而尽 | 喝完一桶牛奶，实际清除至少 1 种状态效果。 | `yab_extra:milk` |
 | C | 三效合一 | 同一时刻拥有至少 3 种不同状态效果，正负效果均可。 | `yab_extra:effects_three` |
 | C | 三样入肥 | 亲手投入 3 种作物。小麦、胡萝卜、马铃薯、甜菜根、南瓜、西瓜片、甜浆果、发光浆果任选。 | `yab_extra:compost` |
 | C | 金色时刻 | 同时拥有生命恢复和伤害吸收效果。 | `yab_extra:gold` |
@@ -28,6 +30,11 @@
 | C | 双鱼宴 | 吃过熟鳕鱼和熟鲑鱼。 | `yab_extra:fish` |
 | C | 小牧场 | 分别繁殖出小牛和小绵羊。 | `yab_extra:ranch` |
 | C | 除虫专家 | 分别击杀普通蜘蛛和苦力怕。 | `yab_extra:pest_control` |
+| C | 框中有框 | 亲手将普通物品展示框放入另一个普通物品展示框。 | `yab_extra:frame` |
+| C | 袋中有袋 | 在背包或快捷栏中持有装着另一个收纳袋的收纳袋，颜色不限。 | `yab_extra:bundle` |
+| C | 样样都有 | 背包和快捷栏共 36 格全部装满不同种类的物品，每格至少一件。 | `yab_extra:inventory` |
+| C | 雪地误伤 | 被雪傀儡投出的雪球击中，无需受到伤害。 | `yab_extra:snowball` |
+| C | 甜蜜陷阱 | 死于甜浆果丛的直接伤害。 | `yab_extra:berries` |
 | B | 病上加病 | 同时拥有饥饿和中毒效果。 | `yab_extra:sick` |
 | B | 冻到发抖 | 让自己达到完全冰冻状态且仍活着。 | `yab_extra:frozen` |
 | B | 水果沙拉 | 吃过苹果、西瓜片和甜浆果。 | `yab_extra:fruit` |
@@ -35,6 +42,10 @@
 | B | 从天而降 | 被下落的铁砧砸死。 | `yab_extra:anvil` |
 | B | 深井勘探 | 在主世界 Y≤−55 处着地并举盾格挡。 | `yab_extra:bottom` |
 | B | 汤品鉴赏家 | 喝过蘑菇煲和谜之炖菜。 | `yab_extra:soup` |
+| B | 火锅大会 | 亲手放入最后一份食物，让同一座营火上同时有 4 种不同的食物。 | `yab_extra:grill_variety` |
+| B | 临时马戏团 | 同时用拴绳直接牵住 3 种不同的生物。栅栏、船和间接牵引不计。 | `yab_extra:caravan` |
+| B | 拼装骑士 | 头、胸、腿、脚同时穿戴 4 种不同材质的盔甲。 | `yab_extra:mixed_armor` |
+| B | 钟乳石从天降 | 被下落的滴水石锥砸死，摔在石笋上不算。 | `yab_extra:stalactite` |
 | A | 逃离苦力怕时摔死 | 死于摔落，原版短摔或高坠死亡消息须归因于苦力怕。直接炸死不算。 | `yab_extra:creeper_fall` |
 | A | 熔岩浴 | 有抗火效果时连续浸在熔岩中 5 秒。 | `yab_extra:fireproof` |
 | A | 五味杂陈 | 同时拥有至少 5 种不同状态效果。 | `yab_extra:effects_five` |
@@ -42,6 +53,7 @@
 | A | 亡灵猎人 | 分别击杀僵尸、骷髅、溺尸和尸壳。 | `yab_extra:undead` |
 | A | 落在石笋上 | 摔在石笋尖端并死于石笋伤害。 | `yab_extra:spike` |
 | A | 农场主 | 分别繁殖出小牛、小绵羊、小猪和小鸡。 | `yab_extra:four_farms` |
+| A | 四色时装 | 穿齐全套皮甲，每件都要染色且 4 件颜色各不相同，默认皮色不算。 | `yab_extra:dyed_armor` |
 | S | 下界巡猎 | 分别击杀烈焰人、恶魂和凋灵骷髅。 | `yab_extra:nether_hunt` |
 | S | 七效齐聚 | 同时拥有至少 7 种不同状态效果。 | `yab_extra:effects_seven` |
 | S | 四碗热汤 | 喝过蘑菇煲、谜之炖菜、兔肉煲和甜菜汤。 | `yab_extra:banquet` |

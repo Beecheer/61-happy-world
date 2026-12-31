@@ -46,7 +46,7 @@ public class Scenarios {
     }
     public static void setup(MinecraftServer s) throws Exception {
         check(s.getAdvancements().getAllAdvancements().stream()
-            .filter(a->a.id().getNamespace().equals("yab_extra")).count()==46,"45 tasks plus private tracker");
+            .filter(a->a.id().getNamespace().equals("yab_extra")).count()==58,"57 tasks plus private tracker");
         var api=BingoApi.getINSTANCE();
         var cards=api.getCards();
         DrawChecks.run(s);
@@ -66,7 +66,7 @@ public class Scenarios {
         s.getPlayerList().getPlayers().add(p);
         s.getPlayerList().getPlayersByUUID().put(p.getUUID(),p);
         s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),"join red First");
-        var ids=java.util.List.of("yab_extra:effects_three","yab_extra:compost","yab_extra:creeper_fall");
+        var ids=java.util.List.of("yab_extra:effects_three","yab_extra:compost","yab_extra:creeper_fall","yab_extra:milk");
         for(var id:ids) {
             if(cards.getActiveCard().entries().stream().anyMatch(e->e.getObjectiveId().equals(id))) continue;
             int x=1;
@@ -98,6 +98,7 @@ public class Scenarios {
         check(!done(p,"compost") && !done(q,"compost"),"duplicate, non-crop, second player, full composter");
         feed(p,Items.POTATO,0);
         check(done(p,"compost"),"third crop");
+        InteractionChecks.run(s,p);
         var ds=world.damageSources();
         q.getCombatTracker().recordDamage(ds.lava(),8);
         Tasks.death(q,ds.lava());

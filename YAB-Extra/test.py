@@ -39,17 +39,22 @@ with tempfile.TemporaryDirectory(prefix='yabcheck-',dir=BUILD,ignore_cleanup_err
     lines=log.read_text(encoding='utf8',errors='replace').splitlines()
     print(f'Log: {log}')
     errors=0
+    unexpected=[]
     for line in lines:
         if '/ERROR]' in line:
             errors+=1
+            if not ('[ItemStackFactory] Error parsing item component minecraft:' in line
+                    and line.endswith(' for item.minecraft.enchanted_book')):
+                unexpected.append(line)
         if 'CHECK:' in line or 'AssertionError' in line or ('/ERROR]' in line and errors<=3):
             print(line[:350].encode('ascii','replace').decode())
     if errors:
         print(f'{errors} server error messages in log (showing up to three above).')
+    assert not unexpected,unexpected[:3]
     assert any('CHECK: rules passed' in l for l in lines)
     assert any('CHECK: mixed groups passed' in l for l in lines)
-    for key in ('compost','effects_three','creeper_fall'):
+    for key in ('compost','effects_three','creeper_fall','milk'):
         assert any('First got yab_extra:'+key in l for l in lines),key
-    assert any('Updated score for team bingo_red: TeamScore(items=3,' in l for l in lines)
-    print('PASS: YAB awarded all 3 tested squares to red.')
+    assert any('Updated score for team bingo_red: TeamScore(items=4,' in l for l in lines)
+    print('PASS: YAB awarded all 4 tested squares to red.')
     raise SystemExit(r.returncode)
