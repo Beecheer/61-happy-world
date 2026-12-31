@@ -35,6 +35,7 @@
 | C | 样样都有 | 背包和快捷栏共 36 格全部装满不同种类的物品，每格至少一件。 | `yab_extra:inventory` |
 | C | 雪地误伤 | 被雪傀儡投出的雪球击中，无需受到伤害。 | `yab_extra:snowball` |
 | C | 甜蜜陷阱 | 死于甜浆果丛的直接伤害。 | `yab_extra:berries` |
+| C | 脚下一空 | 使一只敌对生物摔死，且原版击杀归属为你。 | `yab_extra:cliff` |
 | B | 病上加病 | 同时拥有饥饿和中毒效果。 | `yab_extra:sick` |
 | B | 冻到发抖 | 让自己达到完全冰冻状态且仍活着。 | `yab_extra:frozen` |
 | B | 水果沙拉 | 吃过苹果、西瓜片和甜浆果。 | `yab_extra:fruit` |
@@ -46,6 +47,9 @@
 | B | 临时马戏团 | 同时用拴绳直接牵住 3 种不同的生物。栅栏、船和间接牵引不计。 | `yab_extra:caravan` |
 | B | 拼装骑士 | 头、胸、腿、脚同时穿戴 4 种不同材质的盔甲。 | `yab_extra:mixed_armor` |
 | B | 钟乳石从天降 | 被下落的滴水石锥砸死，摔在石笋上不算。 | `yab_extra:stalactite` |
+| B | 洗去锋芒 | 从砂轮取出成品，实际移除至少一条非诅咒附魔。 | `yab_extra:disenchant` |
+| B | 石中伏兵 | 击杀一只蠹虫。 | `yab_extra:silverfish` |
+| B | 瓶中奇效 | 持有任意一瓶带有效果的药水，喷溅和滞留型也算。 | `yab_extra:potion` |
 | A | 逃离苦力怕时摔死 | 死于摔落，原版短摔或高坠死亡消息须归因于苦力怕。直接炸死不算。 | `yab_extra:creeper_fall` |
 | A | 熔岩浴 | 有抗火效果时连续浸在熔岩中 5 秒。 | `yab_extra:fireproof` |
 | A | 五味杂陈 | 同时拥有至少 5 种不同状态效果。 | `yab_extra:effects_five` |
@@ -54,8 +58,14 @@
 | A | 落在石笋上 | 摔在石笋尖端并死于石笋伤害。 | `yab_extra:spike` |
 | A | 农场主 | 分别繁殖出小牛、小绵羊、小猪和小鸡。 | `yab_extra:four_farms` |
 | A | 四色时装 | 穿齐全套皮甲，每件都要染色且 4 件颜色各不相同，默认皮色不算。 | `yab_extra:dyed_armor` |
+| A | 大漠同行 | 两名玩家同乘一只普通骆驼，或独自驾驭骆驼完成一次冲刺。 | `yab_extra:camel` |
+| A | 两格高的珍藏 | 持有大型蕨或高草丛物品，普通蕨和矮草丛不算。 | `yab_extra:botany` |
+| A | 亲手调配 | 亲手放入酿造原料，将无效果的基础药水或水瓶酿成有效果的药水。 | `yab_extra:brew` |
+| A | 下界育幼员 | 繁殖出一只小疣猪兽。 | `yab_extra:hoglets` |
+| A | 掠夺者掠夺掠夺者 | 第一个打开掠夺者前哨站的原生战利品箱。 | `yab_extra:outpost` |
 | S | 下界巡猎 | 分别击杀烈焰人、恶魂和凋灵骷髅。 | `yab_extra:nether_hunt` |
 | S | 七效齐聚 | 同时拥有至少 7 种不同状态效果。 | `yab_extra:effects_seven` |
 | S | 四碗热汤 | 喝过蘑菇煲、谜之炖菜、兔肉煲和甜菜汤。 | `yab_extra:banquet` |
 | S | 附魔大师 | 经验等级达到 30 级。 | `yab_extra:level_thirty` |
 | S | 下界潜泳 | 在下界有抗火效果时，头部连续浸入熔岩 15 秒。 | `yab_extra:nether_lava` |
+| S | 千点输出 | 本局对其他生物或玩家累计造成 1000 点实际生命伤害。指令、吸收和溢出伤害不计。 | `yab_extra:damage` |

@@ -8,12 +8,15 @@
   "经验等级": ["level_ten", "level_thirty"],
   "主世界高度": ["lookout", "deep", "bottom", "sky"],
   "抗火潜泳": ["fireproof", "nether_lava"],
-  "乘坐载具或坐骑": ["boat", "minecart", "horse"],
+  "乘坐载具或坐骑": ["boat", "minecart", "horse", "camel"],
   "冲刺运动": ["sprinter", "swimmer", "hungry"],
   "特殊姿态": ["crawl", "ladder", "shield"],
   "生存极限": ["critical", "last_breath"],
-  "农牧活动": ["compost", "ranch", "four_farms"],
-  "主世界狩猎": ["night_watch", "pest_control", "undead"],
+  "农牧活动": ["compost", "ranch", "four_farms", "hoglets"],
+  "主世界狩猎": ["night_watch", "pest_control", "undead", "silverfish"],
+  "药水": ["potion", "brew"],
+  "结构寻宝": ["botany", "outpost"],
+  "战斗挑战": ["cliff", "damage"],
   "肉类与鱼类": ["breakfast", "raw_cooked", "fish"],
   "汤品": ["soup", "banquet"]
 }

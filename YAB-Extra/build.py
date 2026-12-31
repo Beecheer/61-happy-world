@@ -7,7 +7,7 @@ ROOT = BASE.parent
 BUILD = BASE / 'build'
 JAVA = Path(os.environ.get('YAB_JDK', Path(os.environ['APPDATA'])/'.minecraft/runtime/java-runtime-epsilon'))/'bin'
 MOD = 'yab_extra'
-VERSION = '1.2.0'
+VERSION = '1.3.0'
 NAME = f'yab-extra-{VERSION}+mc26.4.1.jar'
 YAB_ID = 'yet-another-minecraft-bingo'
 SUPPORTED_YAB = ('3.0.0', '3.0.1')
@@ -83,7 +83,12 @@ def build():
         api.write_bytes(z.read(API_PATH))
     print(f'Building against {YAB.name} ({API_PATH})')
     out = BUILD/'classes'
-    compile_java(BASE/'src',out,classpath()+[api])
+    cp = classpath()
+    # Fabric Loader bundles MixinExtras. Use its copy at compile time only.
+    extras = BUILD/'mixinextras.jar'
+    with zipfile.ZipFile(next(p for p in cp if p.name.startswith('fabric-loader-'))) as loader:
+        extras.write_bytes(loader.read(next(n for n in loader.namelist() if n.startswith('META-INF/jars/mixinextras-'))))
+    compile_java(BASE/'src',out,cp+[api,extras])
     entries = {p.relative_to(out).as_posix():p.read_bytes() for p in out.rglob('*.class')}
     entries['fabric.mod.json'] = dumps(dict(schemaVersion=1,id=MOD,version=VERSION,
         name='YAB Extra | 棋盘奇遇', environment='*', mixins=['yab_extra.mixins.json'],
@@ -91,7 +96,8 @@ def build():
                  YAB_ID:YAB_RANGE}))
     entries['yab_extra.mixins.json'] = dumps(dict(required=True,package='local.yabextra.mixin',
         compatibilityLevel='JAVA_25',mixins=['PlayerMixin','ComposterMixin','CombatAccess',
-            'CampfireMixin','MilkMixin','FrameMixin','SnowballMixin','LeashMixin'],
+            'CampfireMixin','MilkMixin','FrameMixin','SnowballMixin','LeashMixin',
+            'MenuMixin','BrewMixin','GrindMixin','CombatMixin','DamageCommandMixin','CamelMixin'],
         injectors={'defaultRequire':1}))
     pool = {t:[] for t in 'SABCD'}
     prefix = 'data/yab_extra/'
@@ -116,6 +122,13 @@ def build():
             criteria = manual(['done'])
         elif rule=='compost':
             criteria = manual(['first','second','third'])
+        elif rule=='damage':
+            criteria = manual([f'hp_{n}' for n in range(100,1001,100)])
+        elif rule.startswith('loot '):
+            table = 'chests/'+rule.split()[1]
+            assert 'data/minecraft/loot_table/'+table+'.json' in files
+            criteria = dict(done=dict(trigger='minecraft:player_generates_container_loot',
+                                      conditions=dict(loot_tables='minecraft:'+table)))
         else:
             kind,*targets = rule.split()
             criteria={}
@@ -132,7 +145,7 @@ def build():
                    requirements=[[k] for k in criteria])
         entries[prefix+'advancement/'+key+'.json']=dumps(adv)
         listing.append(f'| {tier} | {title} | {desc} | `yab_extra:{key}` |')
-    assert [len(pool[t]) for t in 'SABCD']==[5,8,11,15,18]
+    assert [len(pool[t]) for t in 'SABCD']==[6,13,14,16,18]
     tiers = prefix+'yet-another-minecraft-bingo/tierlists/'
     entries[tiers+'yab_extra.tierlist.json']=dumps(pool)
     # A separate groups-only list joins the default pool. +yab_extra selects

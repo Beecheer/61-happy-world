@@ -46,7 +46,7 @@ public class Scenarios {
     }
     public static void setup(MinecraftServer s) throws Exception {
         check(s.getAdvancements().getAllAdvancements().stream()
-            .filter(a->a.id().getNamespace().equals("yab_extra")).count()==58,"57 tasks plus private tracker");
+            .filter(a->a.id().getNamespace().equals("yab_extra")).count()==68,"67 tasks plus private tracker");
         var api=BingoApi.getINSTANCE();
         var cards=api.getCards();
         DrawChecks.run(s);
@@ -66,12 +66,13 @@ public class Scenarios {
         s.getPlayerList().getPlayers().add(p);
         s.getPlayerList().getPlayersByUUID().put(p.getUUID(),p);
         s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),"join red First");
-        var ids=java.util.List.of("yab_extra:effects_three","yab_extra:compost","yab_extra:creeper_fall","yab_extra:milk");
+        var ids=java.util.List.of("yab_extra:effects_three","yab_extra:compost","yab_extra:creeper_fall",
+            "yab_extra:milk","yab_extra:brew","yab_extra:damage");
         for(var id:ids) {
             if(cards.getActiveCard().entries().stream().anyMatch(e->e.getObjectiveId().equals(id))) continue;
-            int x=1;
-            while(ids.contains(cards.getActiveCard().objective(x,0).getObjectiveId())) x++;
-            cards.replaceEntry(cards.getActiveCard(),x,0,id);
+            int cell=1;
+            while(ids.contains(cards.getActiveCard().objective(cell%5,cell/5).getObjectiveId())) cell+=2;
+            cards.replaceEntry(cards.getActiveCard(),cell%5,cell/5,id);
         }
     }
     public static void run(MinecraftServer s) throws Exception {
@@ -99,6 +100,7 @@ public class Scenarios {
         feed(p,Items.POTATO,0);
         check(done(p,"compost"),"third crop");
         InteractionChecks.run(s,p);
+        AdventureChecks.run(s,p);
         var ds=world.damageSources();
         q.getCombatTracker().recordDamage(ds.lava(),8);
         Tasks.death(q,ds.lava());

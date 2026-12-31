@@ -1,10 +1,12 @@
 package local.yabextra;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import local.yabextra.mixin.CombatAccess;
 import me.jfenn.bingo.api.BingoApi;
 import me.jfenn.bingo.api.state.GameState;
@@ -13,26 +15,33 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 
 public final class Tasks {
     private static final Map<Item,String> CROPS = Map.of(
@@ -76,6 +85,94 @@ public final class Tasks {
         if (playing(p)!=null) win(p,"snowball");
     }
 
+    public static void camelDash(ServerPlayer p) {
+        if (playing(p)!=null) win(p,"camel");
+    }
+
+    public static void grind(ServerPlayer p, ItemStack a, ItemStack b) {
+        if (playing(p)==null) return;
+        for (var stack : List.of(a,b)) {
+            if (EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet().stream()
+                    .anyMatch(e -> !e.is(EnchantmentTags.CURSE))) {
+                win(p,"disenchant");
+                return;
+            }
+        }
+    }
+
+    private static boolean effectivePotion(ItemStack stack) {
+        var type = stack.getItem();
+        if (type!=Items.POTION && type!=Items.SPLASH_POTION && type!=Items.LINGERING_POTION) return false;
+        var contents = stack.get(DataComponents.POTION_CONTENTS);
+        return contents!=null && contents.hasEffects();
+    }
+
+    // Tie a single batch to the actual ingredient stack inserted via a player's menu.
+    // No persistent item tags, references to players, or changes to brewing recipes.
+    private record Batch(UUID round, UUID player, ItemStack ingredient, int count) {}
+    private static final Map<BrewingStandBlockEntity,Batch> batches = new WeakHashMap<>();
+
+    public static void ingredient(ServerPlayer p, BrewingStandBlockEntity stand, ItemStack before, int count) {
+        var now=stand.getItem(3);
+        if (before==now && count==now.getCount()) return;
+        batches.remove(stand);
+        UUID id=playing(p);
+        if (id!=null && !now.isEmpty() && (before!=now || now.getCount()>count))
+            batches.put(stand,new Batch(id,p.getUUID(),now,now.getCount()));
+    }
+
+    public static Runnable beforeBrew(BrewingStandBlockEntity stand) {
+        var batch=batches.remove(stand);
+        if (batch==null || stand.getItem(3)!=batch.ingredient || batch.ingredient.getCount()!=batch.count)
+            return null;
+        boolean[] base=new boolean[3];
+        for (int i=0;i<3;i++) {
+            var bottle=stand.getItem(i);
+            base[i]=bottle.get(DataComponents.POTION_CONTENTS)!=null && !effectivePotion(bottle);
+        }
+        return () -> {
+            var p=stand.getLevel().getServer().getPlayerList().getPlayer(batch.player);
+            if (p==null || !batch.round.equals(playing(p))) return;
+            for (int i=0;i<3;i++) {
+                if (base[i] && effectivePotion(stand.getItem(i))) {
+                    win(p,"brew");
+                    return;
+                }
+            }
+        };
+    }
+
+    // Only accessed on the server thread. Key by player UUID so death and relog do not reset progress.
+    private static final Map<UUID,Double> damageTotals = new HashMap<>();
+    private static UUID damageRound;
+    public static int damageCommandDepth;
+
+    public static void damage(LivingEntity victim, DamageSource source, float amount) {
+        if (damageCommandDepth!=0 || !(source.getEntity() instanceof ServerPlayer p)
+                || victim==p || !(victim instanceof Mob || victim instanceof ServerPlayer)) return;
+        double dealt=Math.min(amount,victim.getHealth());
+        if (!(dealt>0)) return;
+        UUID id=playing(p);
+        if (id==null) return;
+        if (!id.equals(damageRound)) {
+            damageTotals.clear();
+            damageRound=id;
+        }
+        double before=damageTotals.getOrDefault(p.getUUID(),0.0);
+        if (before>=1000) return;
+        double total=Math.min(1000,before+dealt);
+        damageTotals.put(p.getUUID(),total);
+        var goal=lookup(p,"damage");
+        if (goal==null) return;
+        for (int n=((int)before/100+1)*100;n<=total;n+=100)
+            p.getAdvancements().award(goal,"hp_"+n);
+    }
+
+    public static void fallKill(ServerPlayer p, Entity victim, DamageSource source) {
+        if (damageCommandDepth==0 && victim instanceof Enemy && source.is(DamageTypes.FALL)
+                && playing(p)!=null) win(p,"cliff");
+    }
+
     public static void grill(ServerPlayer p, List<ItemStack> food) {
         if (food.size()!=4 || food.stream().anyMatch(ItemStack::isEmpty) || playing(p)==null) return;
         win(p,"full_grill");
@@ -95,8 +192,12 @@ public final class Tasks {
         var items = p.getInventory().getNonEquipmentItems();
         boolean full = items.size()==36;
         boolean nested = false;
+        boolean plant = false;
+        boolean potion = effectivePotion(p.getOffhandItem());
         for (var stack : items) {
             if (stack.isEmpty()) { full=false; continue; }
+            plant |= stack.getItem()==Items.LARGE_FERN || stack.getItem()==Items.TALL_GRASS;
+            potion |= effectivePotion(stack);
             var contents = stack.get(DataComponents.BUNDLE_CONTENTS);
             if (!nested && contents!=null && stack.typeHolder().is(ItemTags.BUNDLES)) {
                 for (var inner : contents.items()) {
@@ -104,6 +205,9 @@ public final class Tasks {
                 }
             }
         }
+        var offhand=p.getOffhandItem().getItem();
+        if (plant || offhand==Items.LARGE_FERN || offhand==Items.TALL_GRASS) win(p,"botany");
+        if (potion) win(p,"potion");
         if (nested) win(p,"bundle");
         if (full && items.stream().map(ItemStack::getItem).distinct().count()==36) win(p,"inventory");
 
@@ -195,6 +299,11 @@ public final class Tasks {
         if (p.experienceLevel>=10) win(p,"level_ten");
         if (p.experienceLevel>=30) win(p,"level_thirty");
         if (p.getVehicle() instanceof AbstractBoat && p.isHolding(Items.TORCH)) win(p,"boat");
+        if (p.getVehicle()!=null && p.getVehicle().getType()==EntityTypes.CAMEL) {
+            for (var rider : p.getVehicle().getPassengers())
+                if (rider!=p && rider instanceof ServerPlayer other && other.isAlive() && id.equals(playing(other)))
+                    win(p,"camel");
+        }
         if (p.isShiftKeyDown() && p.onClimbable() && p.isHolding(Items.COBBLESTONE)) win(p,"ladder");
         if (p.level().dimension()==Level.OVERWORLD) {
             if (p.getY()>=120 && p.onGround() && p.isShiftKeyDown()) win(p,"lookout");

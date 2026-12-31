@@ -53,8 +53,9 @@ with tempfile.TemporaryDirectory(prefix='yabcheck-',dir=BUILD,ignore_cleanup_err
     assert not unexpected,unexpected[:3]
     assert any('CHECK: rules passed' in l for l in lines)
     assert any('CHECK: mixed groups passed' in l for l in lines)
-    for key in ('compost','effects_three','creeper_fall','milk'):
+    for key in ('compost','effects_three','creeper_fall','milk','brew','damage'):
         assert any('First got yab_extra:'+key in l for l in lines),key
-    assert any('Updated score for team bingo_red: TeamScore(items=4,' in l for l in lines)
-    print('PASS: YAB awarded all 4 tested squares to red.')
+    assert any('Updated score for team bingo_red: TeamScore(items=' in l and
+               int(l.split('TeamScore(items=')[1].split(',')[0])>=6 for l in lines)
+    print('PASS: YAB awarded all 6 tested squares to red.')
     raise SystemExit(r.returncode)
