@@ -73,6 +73,12 @@ public final class Tasks {
         if (adv!=null && !log.getOrStartProgress(adv).isDone()) log.award(adv,"done");
     }
 
+    static void mined(ServerPlayer p, String ore) {
+        if (playing(p)==null) return;
+        if (!ore.equals("any")) win(p,"internal/mined_"+ore);
+        win(p,"internal/mined_any");
+    }
+
     public static void milk(ServerPlayer p) {
         if (playing(p)!=null) win(p,"milk");
     }

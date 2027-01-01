@@ -7,7 +7,7 @@ ROOT = BASE.parent
 BUILD = BASE / 'build'
 JAVA = Path(os.environ.get('YAB_JDK', Path(os.environ['APPDATA'])/'.minecraft/runtime/java-runtime-epsilon'))/'bin'
 MOD = 'yab_extra'
-VERSION = '1.3.1'
+VERSION = '1.4.0'
 NAME = f'yab-extra-{VERSION}+mc26.4.1.jar'
 YAB_ID = 'yet-another-minecraft-bingo'
 SUPPORTED_YAB = ('3.0.0', '3.0.1')
@@ -88,11 +88,19 @@ def build():
     extras = BUILD/'mixinextras.jar'
     with zipfile.ZipFile(next(p for p in cp if p.name.startswith('fabric-loader-'))) as loader:
         extras.write_bytes(loader.read(next(n for n in loader.namelist() if n.startswith('META-INF/jars/mixinextras-'))))
+    # The interaction event is part of YAB's existing Fabric API dependency.
+    with zipfile.ZipFile(next((ROOT/'mods').glob('fabric-api-*.jar'))) as fabric:
+        for module in ('fabric-api-base','fabric-events-interaction-v0'):
+            path = BUILD/(module+'.jar')
+            path.write_bytes(fabric.read(next(n for n in fabric.namelist()
+                if n.startswith('META-INF/jars/'+module+'-') and n.endswith('.jar'))))
+            cp.append(path)
     compile_java(BASE/'src',out,cp+[api,extras])
     entries = {p.relative_to(out).as_posix():p.read_bytes() for p in out.rglob('*.class')}
     entries['fabric.mod.json'] = dumps(dict(schemaVersion=1,id=MOD,version=VERSION,
         name='YAB Extra | 棋盘奇遇', environment='*', mixins=['yab_extra.mixins.json'],
-        depends={'minecraft':'26.4.1','java':'>=25','fabricloader':'>=0.20.1',
+        entrypoints={'main':['local.yabextra.Mining']},
+        depends={'minecraft':'26.4.1','java':'>=25','fabricloader':'>=0.20.1','fabric-api':'*',
                  YAB_ID:YAB_RANGE}))
     entries['yab_extra.mixins.json'] = dumps(dict(required=True,package='local.yabextra.mixin',
         compatibilityLevel='JAVA_25',mixins=['PlayerMixin','ComposterMixin','CombatAccess',
@@ -100,6 +108,7 @@ def build():
             'MenuMixin','BrewMixin','GrindMixin','CombatMixin','DamageCommandMixin','CamelMixin'],
         injectors={'defaultRequire':1}))
     pool = {t:[] for t in 'SABCD'}
+    mining = []
     prefix = 'data/yab_extra/'
     crops = 'wheat carrot potato beetroot pumpkin melon_slice sweet_berries glow_berries'.split()
     def manual(keys):
@@ -115,6 +124,17 @@ def build():
         assert 'assets/minecraft/items/'+icon+'.json' in files, icon
         assert all('yab_extra:'+key not in group for group in pool.values())
         pool[tier].append('yab_extra:'+key)
+        listing.append(f'| {tier} | {title} | {desc} | `yab_extra:{key}` |')
+        if rule=='no_mine':
+            assert key.startswith('no_mine_')
+            mining.append(MOD+':'+key)
+            tracker='internal/mined_'+key.removeprefix('no_mine_')
+            entries[prefix+'advancement/'+tracker+'.json']=dumps(dict(criteria=manual(['done'])))
+            entries[prefix+YAB_ID+'/objectives/'+key+'.json']=dumps(dict(
+                type='inverse', permanent=True,
+                display=dict(item='minecraft:'+icon,name=title,lore=[desc],decoration='FORBIDDEN'),
+                objective=dict(type='advancement',advancement=MOD+':'+tracker)))
+            continue
         display = dict(icon=dict(id='minecraft:'+icon),title=title,description=desc,
                        show_toast=False,announce_to_chat=False,hidden=True)
         if rule=='manual':
@@ -144,14 +164,13 @@ def build():
         adv = dict(parent='minecraft:adventure/root',display=display,criteria=criteria,
                    requirements=[[k] for k in criteria])
         entries[prefix+'advancement/'+key+'.json']=dumps(adv)
-        listing.append(f'| {tier} | {title} | {desc} | `yab_extra:{key}` |')
-    assert [len(pool[t]) for t in 'SABCD']==[6,13,14,16,18]
+    assert [len(pool[t]) for t in 'SABCD']==[6,14,21,16,18]
     tiers = prefix+'yet-another-minecraft-bingo/tierlists/'
-    entries[tiers+'yab_extra.tierlist.json']=dumps(pool)
-    # A separate groups-only list joins the default pool. +yab_extra selects
-    # the standalone list above, so all tasks remain available on pure cards.
+    # Inverse squares start satisfied. Keep at most one mining ban even on +yab_extra.
+    entries[tiers+'yab_extra.tierlist.json']=dumps(dict(pool,groups=[mining]))
     balance = {t:[] for t in pool}
     balance['groups'] = mixed_groups(pool)
+    assert not any(set(g).intersection(mining) for g in balance['groups'])
     entries[tiers+'yab_extra_groups.tierlist.json']=dumps(balance)
     (BASE/'TASKS.md').write_text('# 棋盘奇遇任务表\n\n'+'\n'.join(listing)+'\n',encoding='utf8')
     with zipfile.ZipFile(BUILD/NAME,'w',compression=zipfile.ZIP_DEFLATED) as jar:

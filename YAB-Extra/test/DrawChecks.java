@@ -31,27 +31,31 @@ final class DrawChecks {
             for (var dist : PRESETS) {
                 var options = cards.getActiveCard().getOptions().withItemDistribution(dist);
                 int[] histogram = new int[26];
-                int total = 0;
+                int total = 0, withBan = 0;
                 for (int i=0; i<n; i++) {
                     var entries = cards.generateEntries(rng.nextLong(),options,Set.of());
                     Set<String> seen = new HashSet<>();
                     Set<Integer> used = new HashSet<>();
                     int count=0;
+                    int bans=0;
                     for (var entry : entries) {
                         String id=entry.getObjectiveId();
                         seen.add(id);
                         if (id.startsWith("yab_extra:")) count++;
+                        if (id.startsWith("yab_extra:no_mine_") && ++bans>1)
+                            throw new AssertionError("Duplicate mining ban on mixed card");
                         Integer group = family.get(id);
                         if (group!=null && !used.add(group)) conflicts++;
                     }
                     if (seen.size()!=25) throw new AssertionError("Incomplete card");
                     histogram[count]++;
                     total+=count;
+                    withBan+=bans;
                 }
                 System.out.println("CHECK: grouped="+grouped+" dist="+dist+" n="+n+
-                    " total="+total+" histogram="+Arrays.toString(histogram));
+                    " total="+total+" withBan="+withBan+" histogram="+Arrays.toString(histogram));
                 // Per-tier candidate shares after applying YAB 3.0.0's default filters.
-                double reference = dist.get(0)*6.0/102 + dist.get(1)*13.0/434 + dist.get(2)*14.0/259
+                double reference = dist.get(0)*6.0/102 + dist.get(1)*14.0/435 + dist.get(2)*21.0/266
                         + dist.get(3)*16.0/428 + dist.get(4)*18.0/363;
                 if (n>=1000 && grouped && Math.abs(total/(n*reference)-1)>0.15)
                     throw new AssertionError("Mixed draw rate deviates from the per-tier reference");

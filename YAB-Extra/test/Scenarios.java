@@ -46,7 +46,7 @@ public class Scenarios {
     }
     public static void setup(MinecraftServer s) throws Exception {
         check(s.getAdvancements().getAllAdvancements().stream()
-            .filter(a->a.id().getNamespace().equals("yab_extra")).count()==68,"67 tasks plus private tracker");
+            .filter(a->a.id().getNamespace().equals("yab_extra")).count()==76,"67 regular, 8 mining trackers and crops");
         var api=BingoApi.getINSTANCE();
         var cards=api.getCards();
         DrawChecks.run(s);
@@ -66,8 +66,9 @@ public class Scenarios {
         s.getPlayerList().getPlayers().add(p);
         s.getPlayerList().getPlayersByUUID().put(p.getUUID(),p);
         s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),"join red First");
+        MiningChecks.setup(s);
         var ids=java.util.List.of("yab_extra:effects_three","yab_extra:compost","yab_extra:creeper_fall",
-            "yab_extra:milk","yab_extra:brew","yab_extra:damage");
+            "yab_extra:milk","yab_extra:brew","yab_extra:damage","yab_extra:no_mine_iron");
         for(var id:ids) {
             if(cards.getActiveCard().entries().stream().anyMatch(e->e.getObjectiveId().equals(id))) continue;
             int cell=1;
@@ -85,6 +86,7 @@ public class Scenarios {
         p.addEffect(new MobEffectInstance(MobEffects.HUNGER,100));
         p.tick();
         check(!done(p,"effects_three"),"pregame ignored");
+        MiningChecks.pregame();
         api.getGame().setState(GameState.PLAYING);
         System.out.println("CHECK: state "+api.getGame().getState()+" id="+api.getGame().getId()+" gamemode="+p.gameMode());
         System.out.println("CHECK: active "+p.getActiveEffectsMap().size()+" alive="+p.isAlive()+" server="+(s==api.getServer())+" progress="+p.getAdvancements().getClass());
@@ -101,6 +103,7 @@ public class Scenarios {
         check(done(p,"compost"),"third crop");
         InteractionChecks.run(s,p);
         AdventureChecks.run(s,p);
+        MiningChecks.run(s);
         var ds=world.damageSources();
         q.getCombatTracker().recordDamage(ds.lava(),8);
         Tasks.death(q,ds.lava());

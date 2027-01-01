@@ -50,6 +50,13 @@
 | B | 洗去锋芒 | 从砂轮取出且移除至少一条非诅咒附魔。 | `yab_extra:disenchant` |
 | B | 石中伏兵 | 击杀一只蠹虫。 | `yab_extra:silverfish` |
 | B | 瓶中奇效 | 持有任意一瓶带有效果的药水，喷溅和滞留也算。 | `yab_extra:potion` |
+| B | 禁止挖铁矿 | 全队不得挖掉铁矿石或深层铁矿石。 | `yab_extra:no_mine_iron` |
+| B | 禁止挖金矿 | 全队不得挖掉金矿石、深层金矿石或下界金矿石。 | `yab_extra:no_mine_gold` |
+| B | 禁止挖红石矿 | 全队不得挖掉红石矿石或深层红石矿石。 | `yab_extra:no_mine_redstone` |
+| B | 禁止挖钻石矿 | 全队不得挖掉钻石矿石或深层钻石矿石。 | `yab_extra:no_mine_diamond` |
+| B | 禁止挖煤矿 | 全队不得挖掉煤矿石或深层煤矿石。 | `yab_extra:no_mine_coal` |
+| B | 禁止挖铜矿 | 全队不得挖掉铜矿石或深层铜矿石。 | `yab_extra:no_mine_copper` |
+| B | 禁止挖青金石矿 | 全队不得挖掉青金石矿石或深层青金石矿石。 | `yab_extra:no_mine_lapis` |
 | A | 逃离苦力怕时摔死 | 死于摔落，由苦力怕引起，直接炸死不算。 | `yab_extra:creeper_fall` |
 | A | 熔岩浴 | 有抗火效果时连续浸在熔岩中 5 秒。 | `yab_extra:fireproof` |
 | A | 五味杂陈 | 同时拥有至少 5 种不同状态效果。 | `yab_extra:effects_five` |
@@ -63,6 +70,7 @@
 | A | 亲手调配 | 亲手放入酿造原料酿造药水。 | `yab_extra:brew` |
 | A | 下界育幼员 | 繁殖出一只小疣猪兽。 | `yab_extra:hoglets` |
 | A | 掠夺者掠夺掠夺者 | 打开掠夺者前哨站的战利品箱。 | `yab_extra:outpost` |
+| A | 全面禁采 | 全队不得挖掉任何原版矿石或远古残骸，普通石头不受限制。 | `yab_extra:no_mine_any` |
 | S | 下界巡猎 | 分别击杀烈焰人、恶魂和凋灵骷髅。 | `yab_extra:nether_hunt` |
 | S | 七效齐聚 | 同时拥有至少 7 种不同状态效果。 | `yab_extra:effects_seven` |
 | S | 四碗热汤 | 喝过蘑菇煲、谜之炖菜、兔肉煲和甜菜汤。 | `yab_extra:banquet` |

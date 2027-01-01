@@ -14,7 +14,11 @@ with zipfile.ZipFile(BUILD/NAME) as addon:
     prefix='data/yab_extra/yet-another-minecraft-bingo/tierlists/'
     pool=json.loads(addon.read(prefix+'yab_extra.tierlist.json'))
     groups=json.loads(addon.read(prefix+'yab_extra_groups.tierlist.json'))['groups']
-    assert not pool.get('groups') and groups==mixed_groups(pool)
+    required=pool.pop('groups')
+    bans=[key for tier in pool.values() for key in tier if key.startswith('yab_extra:no_mine_')]
+    assert len(bans)==8 and len(required)==1 and set(required[0])==set(bans)
+    assert groups==mixed_groups(pool)
+    groups+=required
 print(f'Testing {NAME} with {YAB.name}')
 out = BUILD/'tests'
 cp = classpath()
@@ -53,9 +57,11 @@ with tempfile.TemporaryDirectory(prefix='yabcheck-',dir=BUILD,ignore_cleanup_err
     assert not unexpected,unexpected[:3]
     assert any('CHECK: rules passed' in l for l in lines)
     assert any('CHECK: mixed groups passed' in l for l in lines)
+    for label in ('mining ban credited to whole team','survival deep iron without drops','mining ban removed for whole team'):
+        assert any('CHECK: '+label+' true' in l for l in lines),label
     for key in ('compost','effects_three','creeper_fall','milk','brew','damage'):
         assert any('First got yab_extra:'+key in l for l in lines),key
     assert any('Updated score for team bingo_red: TeamScore(items=' in l and
                int(l.split('TeamScore(items=')[1].split(',')[0])>=6 for l in lines)
-    print('PASS: YAB awarded all 6 tested squares to red.')
+    print('PASS: YAB awarded all 6 tested squares to red and revoked the mining square for both teammates.')
     raise SystemExit(r.returncode)

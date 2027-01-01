@@ -47,6 +47,13 @@ B	stalactite	pointed_dripstone	钟乳石从天降	被下落的滴水石锥砸死
 B	disenchant	grindstone	洗去锋芒	从砂轮取出且移除至少一条非诅咒附魔。	manual
 B	silverfish	infested_stone	石中伏兵	击杀一只蠹虫。	kill silverfish
 B	potion	potion	瓶中奇效	持有任意一瓶带有效果的药水，喷溅和滞留也算。	manual
+B	no_mine_iron	iron_ore	禁止挖铁矿	全队不得挖掉铁矿石或深层铁矿石。	no_mine
+B	no_mine_gold	gold_ore	禁止挖金矿	全队不得挖掉金矿石、深层金矿石或下界金矿石。	no_mine
+B	no_mine_redstone	redstone_ore	禁止挖红石矿	全队不得挖掉红石矿石或深层红石矿石。	no_mine
+B	no_mine_diamond	diamond_ore	禁止挖钻石矿	全队不得挖掉钻石矿石或深层钻石矿石。	no_mine
+B	no_mine_coal	coal_ore	禁止挖煤矿	全队不得挖掉煤矿石或深层煤矿石。	no_mine
+B	no_mine_copper	copper_ore	禁止挖铜矿	全队不得挖掉铜矿石或深层铜矿石。	no_mine
+B	no_mine_lapis	lapis_ore	禁止挖青金石矿	全队不得挖掉青金石矿石或深层青金石矿石。	no_mine
 A	creeper_fall	creeper_head	逃离苦力怕时摔死	死于摔落，由苦力怕引起，直接炸死不算。	manual
 A	fireproof	magma_cream	熔岩浴	有抗火效果时连续浸在熔岩中 5 秒。	manual
 A	effects_five	brewing_stand	五味杂陈	同时拥有至少 5 种不同状态效果。	manual
@@ -60,6 +67,7 @@ A	botany	large_fern	两格高的珍藏	持有大型蕨或高草丛物品。	manu
 A	brew	brewing_stand	亲手调配	亲手放入酿造原料酿造药水。	manual
 A	hoglets	crimson_fungus	下界育幼员	繁殖出一只小疣猪兽。	breed hoglin
 A	outpost	crossbow	掠夺者掠夺掠夺者	打开掠夺者前哨站的战利品箱。	loot pillager_outpost
+A	no_mine_any	iron_pickaxe	全面禁采	全队不得挖掉任何原版矿石或远古残骸，普通石头不受限制。	no_mine
 S	nether_hunt	blaze_rod	下界巡猎	分别击杀烈焰人、恶魂和凋灵骷髅。	kill blaze ghast wither_skeleton
 S	effects_seven	dragon_breath	七效齐聚	同时拥有至少 7 种不同状态效果。	manual
 S	banquet	rabbit_stew	四碗热汤	喝过蘑菇煲、谜之炖菜、兔肉煲和甜菜汤。	eat mushroom_stew suspicious_stew rabbit_stew beetroot_soup
